@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Orders - Canteen Management System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <h2>Manage Orders</h2>
+            <p class="text-muted">View and update order statuses</p>
+        </div>
+    </div>
+    
+    <!-- Filter Section -->
+    <div class="filter-section">
+        <form method="GET" action="{{ url_for('provider.orders') }}">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Filter by Status</label>
+                    <select name="status" class="form-select" onchange="this.form.submit()">
+                        <option value="">All Statuses</option>
+                        {% for status in statuses %}
+                        <option value="{{ status }}" {% if current_status == status %}selected{% endif %}>
+                            {{ status }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-4">
+                    <label class="form-label">Filter by Date</label>
+                    <input type="date" name="date" class="form-control" 
+                           value="{{ current_date or '' }}" onchange="this.form.submit()">
+                </div>
+                
+                <div class="col-md-4 d-flex align-items-end">
+                    <a href="{{ url_for('provider.orders') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle me-1"></i>Clear Filters
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Orders Table -->
+    {% if orders %}
+    <div class="row mt-4">
+        <div class="col">
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Token Number</th>
+                                    <th>Customer</th>
+                                    <th>Date/Time</th>
+                                    <th>Items</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in orders %}
+                                <tr>
+                                    <td><strong>{{ order.token_number }}</strong></td>
+                                    <td>
+                                        {{ order.customer.name }}
+                                        <br>
+                                        <small class="text-muted">{{ order.customer.email }}</small>
+                                    </td>
+                                    <td>{{ order.created_at|datetime }}</td>
+                                    <td>{{ order.item_count }}</td>
+                                    <td><strong>{{ order.total_amount|currency }}</strong></td>
+                                    <td>
+                                        <span class="badge {{ order.order_status|status_badge }}">
+                                            {{ order.order_status }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if order.order_status not in ['Completed', 'Cancelled'] %}
+                                        <div class="btn-group btn-group-sm">
+                                            {% if order.order_status == 'Pending' %}
+                                            <form method="POST" action="{{ url_for('provider.update_order_status', order_id=order.order_id) }}" class="d-inline">
+                                                <input type="hidden" name="status" value="Preparing">
+                                                <button type="submit" class="btn btn-primary" title="Start Preparing">
+                                                    <i class="bi bi-play-fill"></i>
+                                                </button>
+                                            </form>
+                                            {% endif %}
+                                            
+                                            {% if order.order_status == 'Preparing' %}
+                                            <form method="POST" action="{{ url_for('provider.update_order_status', order_id=order.order_id) }}" class="d-inline">
+                                                <input type="hidden" name="status" value="Ready">
+                                                <button type="submit" class="btn btn-success" title="Mark as Ready">
+                                                    <i class="bi bi-check-circle"></i>
+                                                </button>
+                                            </form>
+                                            {% endif %}
+                                            
+                                            {% if order.order_status == 'Ready' %}
+                                            <form method="POST" action="{{ url_for('provider.update_order_status', order_id=order.order_id) }}" class="d-inline">
+                                                <input type="hidden" name="status" value="Completed">
+                                                <button type="submit" class="btn btn-secondary" title="Mark as Completed">
+                                                    <i class="bi bi-check-all"></i>
+                                                </button>
+                                            </form>
+                                            {% endif %}
+                                        </div>
+                                        {% else %}
+                                        <span class="text-muted">-</span>
+                                        {% endif %}
+                                        
+                                        <!-- View Details Button -->
+                                        <button type="button" class="btn btn-sm btn-outline-info ms-1" 
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#orderModal{{ order.order_id }}">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                
+                                <!-- Order Details Modal -->
+                                <div class="modal fade" id="orderModal{{ order.order_id }}" tabindex="-1">
+                                    <div class="modal-dialog modal-lg">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Order Details - {{ order.token_number }}</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="row mb-3">
+                                                    <div class="col-md-6">
+                                                        <strong>Customer:</strong> {{ order.customer.name }}<br>
+                                                        <strong>Email:</strong> {{ order.customer.email }}<br>
+                                                        <strong>Order Date:</strong> {{ order.created_at|datetime }}
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <strong>Status:</strong> 
+                                                        <span class="badge {{ order.order_status|status_badge }}">
+                                                            {{ order.order_status }}
+                                                        </span><br>
+                                                        <strong>Last Updated:</strong> {{ order.updated_at|datetime }}
+                                                    </div>
+                                                </div>
+                                                
+                                                {% if order.notes %}
+                                                <div class="alert alert-info">
+                                                    <strong>Special Instructions:</strong><br>
+                                                    {{ order.notes }}
+                                                </div>
+                                                {% endif %}
+                                                
+                                                <h6 class="mb-3">Order Items</h6>
+                                                <table class="table table-sm">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Item</th>
+                                                            <th class="text-center">Qty</th>
+                                                            <th class="text-end">Price</th>
+                                                            <th class="text-end">Subtotal</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {% for detail in order.order_details %}
+                                                        <tr>
+                                                            <td>{{ detail.menu_item.name }}</td>
+                                                            <td class="text-center">{{ detail.quantity }}</td>
+                                                            <td class="text-end">{{ detail.unit_price|currency }}</td>
+                                                            <td class="text-end">{{ detail.subtotal|currency }}</td>
+                                                        </tr>
+                                                        {% endfor %}
+                                                    </tbody>
+                                                    <tfoot>
+                                                        <tr>
+                                                            <th colspan="3" class="text-end">Total:</th>
+                                                            <th class="text-end text-primary">{{ order.total_amount|currency }}</th>
+                                                        </tr>
+                                                    </tfoot>
+                                                </table>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pagination -->
+    {% if pagination.pages > 1 %}
+    <div class="row mt-3">
+        <div class="col">
+            <nav>
+                <ul class="pagination justify-content-center">
+                    <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                        <a class="page-link" href="{% if pagination.has_prev %}{{ url_for('provider.orders', page=pagination.prev_num, status=current_status, date=current_date) }}{% else %}#{% endif %}">
+                            Previous
+                        </a>
+                    </li>
+                    
+                    {% for page_num in range(1, pagination.pages + 1) %}
+                    <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                        <a class="page-link" href="{{ url_for('provider.orders', page=page_num, status=current_status, date=current_date) }}">
+                            {{ page_num }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                    
+                    <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                        <a class="page-link" href="{% if pagination.has_next %}{{ url_for('provider.orders', page=pagination.next_num, status=current_status, date=current_date) }}{% else %}#{% endif %}">
+                            Next
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+    {% endif %}
+    
+    {% else %}
+    <!-- Empty State -->
+    <div class="empty-state mt-5">
+        <i class="bi bi-inbox"></i>
+        <h3>No Orders Found</h3>
+        <p>{% if current_status or current_date %}Try changing the filters{% else %}You haven't received any orders yet{% endif %}</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

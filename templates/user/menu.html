@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Menu - Canteen Management System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <h2>Food Menu</h2>
+            <p class="text-muted">Browse and order from your office canteen</p>
+            {% if current_user.company_name and current_user.location %}
+            <div class="alert alert-info">
+                <i class="bi bi-building me-2"></i>
+                <strong>{{ current_user.company_name }}</strong> - {{ current_user.location }}
+                {% if current_providers %}
+                    <span class="ms-2">({{ current_providers|length }} canteen provider{{ 's' if current_providers|length != 1 else '' }} available)</span>
+                {% else %}
+                    <span class="ms-2 text-warning">(No canteen providers available at this location)</span>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Filter Section -->
+    <div class="filter-section">
+        <form method="GET" action="{{ url_for('user.menu') }}" id="filter-form">
+            <div class="row g-3">
+                <!-- Search -->
+                <div class="col-md-4">
+                    <label class="form-label">Search</label>
+                    <input type="text" name="search" class="form-control" 
+                           placeholder="Search items..." value="{{ search_query or '' }}">
+                </div>
+                
+                <!-- Category Filter -->
+                <div class="col-md-4">
+                    <label class="form-label">Category</label>
+                    <select name="category" class="form-select">
+                        <option value="">All Categories</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat }}" {% if current_category == cat %}selected{% endif %}>
+                            {{ cat }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Filter Button -->
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="bi bi-funnel me-1"></i>Filter
+                    </button>
+                    <a href="{{ url_for('user.menu') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle me-1"></i>Clear
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Menu Items Grid -->
+    {% if menu_items %}
+    <div class="row g-4 mt-2">
+        {% for item in menu_items %}
+        <div class="col-md-3">
+            <div class="card menu-card h-100">
+                <div class="card-body position-relative">
+                    <span class="badge bg-primary category-badge">{{ item.category }}</span>
+                    
+                    <h5 class="card-title mt-3">{{ item.name }}</h5>
+                    
+                    {% if item.description %}
+                    <p class="card-text small text-muted">
+            {{ item.description | default('', true) | truncate(80) }}
+                    </p>
+                    {% endif %}
+                    
+                    <div class="price mb-3">{{ item.price|currency }}</div>
+                    
+                    <form method="POST" action="{{ url_for('user.add_to_cart', item_id=item.item_id) }}">
+                        <div class="input-group mb-2">
+                            <button type="button" class="btn btn-outline-secondary" onclick="decreaseQty(this)">
+                                <i class="bi bi-dash"></i>
+                            </button>
+                            <input type="number" name="quantity" class="form-control text-center quantity-input" 
+                                   value="1" min="1" max="50" readonly>
+                            <button type="button" class="btn btn-outline-secondary" onclick="increaseQty(this)">
+                                <i class="bi bi-plus"></i>
+                            </button>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-cart-plus me-1"></i>Add to Cart
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Pagination -->
+    {% if pagination.pages > 1 %}
+    <div class="row mt-4">
+        <div class="col">
+            <nav>
+                <ul class="pagination justify-content-center">
+                    <!-- Previous -->
+                    <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                        <a class="page-link" href="{% if pagination.has_prev %}{{ url_for('user.menu', page=pagination.prev_num, category=current_category, search=search_query) }}{% else %}#{% endif %}">
+                            Previous
+                        </a>
+                    </li>
+                    
+                    <!-- Page Numbers -->
+                    {% for page_num in range(1, pagination.pages + 1) %}
+                    <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                        <a class="page-link" href="{{ url_for('user.menu', page=page_num, category=current_category, search=search_query) }}">
+                            {{ page_num }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                    
+                    <!-- Next -->
+                    <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                        <a class="page-link" href="{% if pagination.has_next %}{{ url_for('user.menu', page=pagination.next_num, category=current_category, search=search_query) }}{% else %}#{% endif %}">
+                            Next
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+    {% endif %}
+    
+    {% else %}
+    <!-- Empty State -->
+    <div class="empty-state mt-5">
+        <i class="bi bi-search"></i>
+        <h3>No Items Found</h3>
+        <p>Try adjusting your search or filter criteria</p>
+        <a href="{{ url_for('user.menu') }}" class="btn btn-primary">
+            <i class="bi bi-arrow-clockwise me-1"></i>Reset Filters
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function decreaseQty(btn) {
+    const input = btn.parentElement.querySelector('.quantity-input');
+    if (input.value > 1) {
+        input.value = parseInt(input.value) - 1;
+    }
+}
+
+function increaseQty(btn) {
+    const input = btn.parentElement.querySelector('.quantity-input');
+    if (input.value < 50) {
+        input.value = parseInt(input.value) + 1;
+    }
+}
+</script>
+{% endblock %}

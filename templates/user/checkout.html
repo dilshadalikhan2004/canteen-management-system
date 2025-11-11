@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout - Canteen Management System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <h2>Checkout</h2>
+            <p class="text-muted">Review and confirm your order</p>
+        </div>
+    </div>
+    
+    <form method="POST" action="{{ url_for('user.checkout') }}">
+        {{ form.hidden_tag() }}
+        
+        <div class="row">
+            <!-- Order Items -->
+            <div class="col-lg-8">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Order Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Item</th>
+                                        <th class="text-center">Quantity</th>
+                                        <th class="text-end">Price</th>
+                                        <th class="text-end">Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item_id, item in cart.items() %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ item.name }}</strong>
+                                        </td>
+                                        <td class="text-center">{{ item.quantity }}</td>
+                                        <td class="text-end">{{ item.price|currency }}</td>
+                                        <td class="text-end">{{ (item.price * item.quantity)|currency }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th colspan="3" class="text-end">Total Amount:</th>
+                                        <th class="text-end text-primary" style="font-size: 1.25rem;">
+                                            {{ total|currency }}
+                                        </th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Special Instructions -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Special Instructions (Optional)</h5>
+                    </div>
+                    <div class="card-body">
+                        {{ form.notes.label(class="form-label") }}
+                        {{ form.notes(class="form-control", rows="3", placeholder="Any special requests or dietary requirements?") }}
+                        {% if form.notes.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.notes.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Order Info & Payment -->
+            <div class="col-lg-4">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Order Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <small class="text-muted">Total Items</small>
+                            <h6>{{ cart|length }} item(s)</h6>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="mb-3">
+                            <small class="text-muted">Subtotal</small>
+                            <h6>{{ total|currency }}</h6>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="mb-3">
+                            <strong>Total Amount</strong>
+                            <h4 class="text-primary">{{ total|currency }}</h4>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Payment Method -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Payment Method</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-success mb-0">
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            <strong>Payment on Pickup</strong>
+                            <p class="mb-0 small mt-2">Pay at the counter when you collect your order</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Important Notice -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h6><i class="bi bi-info-circle text-info me-2"></i>Important</h6>
+                        <ul class="small text-muted mb-0">
+                            <li>You'll receive a unique token number after placing the order</li>
+                            <li>Show your token number when collecting your food</li>
+                            <li>Orders can only be cancelled before preparation starts</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="d-grid gap-2">
+                    {{ form.submit(class="btn btn-success btn-lg") }}
+                    <a href="{{ url_for('user.cart') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Back to Cart
+                    </a>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

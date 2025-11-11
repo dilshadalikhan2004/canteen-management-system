@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block title %}Provider Dashboard - Canteen Management System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <h2>Provider Dashboard</h2>
+            <p class="text-muted">Welcome, {{ current_user.company_name or current_user.name }}</p>
+        </div>
+    </div>
+    
+    <!-- Statistics Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="stat-card primary">
+                <div class="stat-icon">
+                    <i class="bi bi-menu-button-wide"></i>
+                </div>
+                <div class="stat-value">{{ total_menu_items }}</div>
+                <div class="stat-label">Menu Items</div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="stat-card warning">
+                <div class="stat-icon">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <div class="stat-value">{{ active_orders }}</div>
+                <div class="stat-label">Active Orders</div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="stat-card info">
+                <div class="stat-icon">
+                    <i class="bi bi-receipt"></i>
+                </div>
+                <div class="stat-value">{{ today_orders }}</div>
+                <div class="stat-label">Today's Orders</div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="stat-card success">
+                <div class="stat-icon">
+                    <i class="bi bi-currency-rupee"></i>
+                </div>
+                <div class="stat-value">{{ today_revenue|currency }}</div>
+                <div class="stat-label">Today's Revenue</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Quick Actions</h5>
+                    <a href="{{ url_for('provider.add_item') }}" class="btn btn-primary me-2">
+                        <i class="bi bi-plus-circle me-1"></i>Add Menu Item
+                    </a>
+                    <a href="{{ url_for('provider.manage_menu') }}" class="btn btn-outline-primary me-2">
+                        <i class="bi bi-menu-button-wide me-1"></i>Manage Menu
+                    </a>
+                    <a href="{{ url_for('provider.orders') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-list-check me-1"></i>View All Orders
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pending Orders -->
+    {% if pending_orders %}
+    <div class="row mb-4">
+        <div class="col">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-exclamation-circle text-warning me-2"></i>Pending Orders</h5>
+                    <span class="badge bg-warning text-dark">{{ pending_orders|length }}</span>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Token</th>
+                                    <th>Customer</th>
+                                    <th>Items</th>
+                                    <th>Amount</th>
+                                    <th>Time</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in pending_orders %}
+                                <tr>
+                                    <td><strong>{{ order.token_number }}</strong></td>
+                                    <td>{{ order.customer.name }}</td>
+                                    <td>{{ order.item_count }}</td>
+                                    <td>{{ order.total_amount|currency }}</td>
+                                    <td>{{ order.created_at|datetime }}</td>
+                                    <td>
+                                        <form method="POST" action="{{ url_for('provider.update_order_status', order_id=order.order_id) }}" class="d-inline">
+                                            <input type="hidden" name="status" value="Preparing">
+                                            <button type="submit" class="btn btn-sm btn-primary">
+                                                <i class="bi bi-play-fill"></i> Start
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Preparing Orders -->
+    {% if preparing_orders %}
+    <div class="row mb-4">
+        <div class="col">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-hourglass-split text-info me-2"></i>Preparing Orders</h5>
+                    <span class="badge bg-info">{{ preparing_orders|length }}</span>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Token</th>
+                                    <th>Customer</th>
+                                    <th>Items</th>
+                                    <th>Amount</th>
+                                    <th>Time</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in preparing_orders %}
+                                <tr>
+                                    <td><strong>{{ order.token_number }}</strong></td>
+                                    <td>{{ order.customer.name }}</td>
+                                    <td>{{ order.item_count }}</td>
+                                    <td>{{ order.total_amount|currency }}</td>
+                                    <td>{{ order.created_at|datetime }}</td>
+                                    <td>
+                                        <form method="POST" action="{{ url_for('provider.update_order_status', order_id=order.order_id) }}" class="d-inline">
+                                            <input type="hidden" name="status" value="Ready">
+                                            <button type="submit" class="btn btn-sm btn-success">
+                                                <i class="bi bi-check-circle"></i> Ready
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Ready Orders -->
+    {% if ready_orders %}
+    <div class="row mb-4">
+        <div class="col">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-bag-check text-success me-2"></i>Ready for Pickup</h5>
+                    <span class="badge bg-success">{{ ready_orders|length }}</span>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Token</th>
+                                    <th>Customer</th>
+                                    <th>Items</th>
+                                    <th>Amount</th>
+                                    <th>Ready Since</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in ready_orders %}
+                                <tr>
+                                    <td><strong class="text-success">{{ order.token_number }}</strong></td>
+                                    <td>{{ order.customer.name }}</td>
+                                    <td>{{ order.item_count }}</td>
+                                    <td>{{ order.total_amount|currency }}</td>
+                                    <td>{{ order.updated_at|datetime }}</td>
+                                    <td>
+                                        <form method="POST" action="{{ url_for('provider.update_order_status', order_id=order.order_id) }}" class="d-inline">
+                                            <input type="hidden" name="status" value="Completed">
+                                            <button type="submit" class="btn btn-sm btn-secondary">
+                                                <i class="bi bi-check-all"></i> Complete
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Empty State -->
+    {% if not pending_orders and not preparing_orders and not ready_orders %}
+    <div class="empty-state">
+        <i class="bi bi-inbox"></i>
+        <h3>No Active Orders</h3>
+        <p>All orders are completed or there are no new orders yet.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,307 @@
+{% extends "base.html" %}
+
+{% block title %}Reports & Analytics - Admin - Canteen MS{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-bar-chart me-2"></i>Reports & Analytics</h2>
+            <p class="text-muted">Comprehensive system insights and statistics</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <!-- Date Range Filter -->
+            <div class="btn-group" role="group">
+                <a href="?range=week" class="btn btn-sm {% if range_type == 'week' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                    7 Days
+                </a>
+                <a href="?range=month" class="btn btn-sm {% if range_type == 'month' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                    30 Days
+                </a>
+                <a href="?range=year" class="btn btn-sm {% if range_type == 'year' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                    1 Year
+                </a>
+                <a href="?range=all" class="btn btn-sm {% if range_type == 'all' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                    All Time
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Date Range Info -->
+    <div class="alert alert-info mb-4">
+        <i class="bi bi-calendar3 me-2"></i>
+        <strong>{{ range_label }}</strong>
+        {% if start_date %}
+            ({{ start_date.strftime('%d %b %Y') }} - {{ end_date.strftime('%d %b %Y') }})
+        {% endif %}
+    </div>
+    
+    <!-- Summary Statistics -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card text-center stat-card border-primary">
+                <div class="card-body">
+                    <h4 class="text-primary">{{ total_orders }}</h4>
+                    <p class="mb-0 text-muted">Total Orders</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center stat-card border-success">
+                <div class="card-body">
+                    <h4 class="text-success">₹{{ "%.2f"|format(total_revenue) }}</h4>
+                    <p class="mb-0 text-muted">Total Revenue</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center stat-card border-info">
+                <div class="card-body">
+                    <h4 class="text-info">₹{{ "%.2f"|format(average_order_value) }}</h4>
+                    <p class="mb-0 text-muted">Avg Order Value</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center stat-card border-warning">
+                <div class="card-body">
+                    <h4 class="text-warning">{{ completed_orders }}</h4>
+                    <p class="mb-0 text-muted">Completed Orders</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Order Status Breakdown -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-pie-chart me-2"></i>Order Status Breakdown</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <h3 class="text-warning">{{ pending_orders }}</h3>
+                            <p class="mb-0">Pending</p>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <h3 class="text-success">{{ completed_orders }}</h3>
+                            <p class="mb-0">Completed</p>
+                        </div>
+                        <div class="col-6">
+                            <h3 class="text-danger">{{ cancelled_orders }}</h3>
+                            <p class="mb-0">Cancelled</p>
+                        </div>
+                        <div class="col-6">
+                            <h3 class="text-primary">{{ total_orders }}</h3>
+                            <p class="mb-0">Total</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Orders by Category -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-grid me-2"></i>Revenue by Category</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th class="text-end">Quantity</th>
+                                    <th class="text-end">Revenue</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for category, quantity, revenue in orders_by_category %}
+                                <tr>
+                                    <td><strong>{{ category }}</strong></td>
+                                    <td class="text-end">{{ quantity }}</td>
+                                    <td class="text-end text-success">₹{{ "%.2f"|format(revenue) }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted">No data available</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Top Providers -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-trophy me-2"></i>Top Providers by Revenue</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Provider</th>
+                                    <th>Company</th>
+                                    <th class="text-end">Total Orders</th>
+                                    <th class="text-end">Total Revenue</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for name, company, orders, revenue in top_providers %}
+                                <tr>
+                                    <td><strong>{{ loop.index }}</strong></td>
+                                    <td>{{ name }}</td>
+                                    <td>{{ company or '-' }}</td>
+                                    <td class="text-end">{{ orders }}</td>
+                                    <td class="text-end text-success"><strong>₹{{ "%.2f"|format(revenue) }}</strong></td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">No provider data available</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Top Customers -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-star me-2"></i>Top Customers by Spending</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Customer</th>
+                                    <th>Email</th>
+                                    <th class="text-end">Total Orders</th>
+                                    <th class="text-end">Total Spent</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for name, email, orders, spent in top_customers %}
+                                <tr>
+                                    <td><strong>{{ loop.index }}</strong></td>
+                                    <td>{{ name }}</td>
+                                    <td>{{ email }}</td>
+                                    <td class="text-end">{{ orders }}</td>
+                                    <td class="text-end text-success"><strong>₹{{ "%.2f"|format(spent) }}</strong></td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">No customer data available</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Most Popular Menu Items -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-heart-fill me-2"></i>Most Popular Menu Items</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Item Name</th>
+                                    <th>Category</th>
+                                    <th>Provider</th>
+                                    <th class="text-end">Times Ordered</th>
+                                    <th class="text-end">Total Revenue</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for name, category, provider, quantity, revenue in popular_items %}
+                                <tr>
+                                    <td><strong>{{ loop.index }}</strong></td>
+                                    <td>{{ name }}</td>
+                                    <td>
+                                        <span class="badge bg-secondary">{{ category }}</span>
+                                    </td>
+                                    <td>{{ provider }}</td>
+                                    <td class="text-end"><strong>{{ quantity }}</strong></td>
+                                    <td class="text-end text-success">₹{{ "%.2f"|format(revenue) }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">No menu item data available</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Daily Trends (Last 30 Days) -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Daily Order Trends (Last 30 Days)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th class="text-end">Orders</th>
+                                    <th class="text-end">Revenue</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for date, count, revenue in daily_orders %}
+                                <tr>
+                                    <td>{{ date.strftime('%d %b %Y') }}</td>
+                                    <td class="text-end">{{ count }}</td>
+                                    <td class="text-end text-success">₹{{ "%.2f"|format(revenue) }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted">No daily trend data available</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

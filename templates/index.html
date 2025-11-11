@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Canteen Management System{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container text-center">
+        <div class="animate-fade-in-up">
+            <h1 class="display-4 fw-bold mb-4">🍽️ Smart Canteen Management</h1>
+            <p class="lead fs-3 mb-5">Transform your workplace dining experience with our modern digital platform</p>
+            <div class="mt-4">
+                {% if not current_user.is_authenticated %}
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg me-3 hover-lift">
+                        <i class="bi bi-rocket-takeoff me-2"></i>Get Started Today
+                    </a>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg hover-lift">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+                    </a>
+                {% else %}
+                    <div class="mt-4">
+                        <h3 class="mb-3">Welcome back, {{ current_user.name }}! 👋</h3>
+                        {% if current_user.role == 'user' %}
+                            <a href="{{ url_for('user.menu') }}" class="btn btn-light btn-lg me-3 hover-lift">
+                                <i class="bi bi-book me-2"></i>Browse Menu
+                            </a>
+                            <a href="{{ url_for('user.dashboard') }}" class="btn btn-outline-light btn-lg hover-lift">
+                                <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                            </a>
+                        {% elif current_user.role == 'provider' %}
+                            <a href="{{ url_for('provider.dashboard') }}" class="btn btn-light btn-lg me-3 hover-lift">
+                                <i class="bi bi-speedometer2 me-2"></i>Provider Dashboard
+                            </a>
+                        {% elif current_user.role == 'admin' %}
+                            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-light btn-lg me-3 hover-lift">
+                                <i class="bi bi-gear me-2"></i>Admin Dashboard
+                            </a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col">
+                <h2 class="display-5 fw-bold mb-3 gradient-text">Why Choose Our Platform?</h2>
+                <p class="fs-5 text-muted">Modern, efficient, and user-friendly canteen management for the digital age</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card text-center h-100 hover-lift">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <div class="stat-icon primary mx-auto">
+                                <i class="bi bi-clock-history"></i>
+                            </div>
+                        </div>
+                        <h5 class="card-title fw-bold">⚡ Save Time</h5>
+                        <p class="card-text">Order ahead and skip the queue. Get your food ready when you arrive at the canteen.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card text-center h-100 hover-lift">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <div class="stat-icon success mx-auto">
+                                <i class="bi bi-phone"></i>
+                            </div>
+                        </div>
+                        <h5 class="card-title fw-bold">📱 Easy Ordering</h5>
+                        <p class="card-text">Browse menu, add to cart, and place orders with just a few taps on your device.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card text-center h-100 hover-lift">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <div class="stat-icon info mx-auto">
+                                <i class="bi bi-receipt"></i>
+                            </div>
+                        </div>
+                        <h5 class="card-title fw-bold">📋 Track Orders</h5>
+                        <p class="card-text">Real-time order status updates from pending to ready for pickup with notifications.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col">
+                <h2 class="display-5 fw-bold mb-3 gradient-text">How It Works</h2>
+                <p class="fs-5 text-muted">Three simple steps to transform your lunch experience</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="text-center hover-lift">
+                    <div class="mb-4">
+                        <div class="position-relative d-inline-block">
+                            <div class="stat-icon primary mx-auto" style="width: 4rem; height: 4rem; font-size: 2rem;">1</div>
+                        </div>
+                    </div>
+                    <h5 class="fw-bold mb-3">🍽️ Browse Menu</h5>
+                    <p class="text-muted">Explore delicious food items with detailed descriptions, prices, and nutritional information.</p>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="text-center hover-lift">
+                    <div class="mb-4">
+                        <div class="position-relative d-inline-block">
+                            <div class="stat-icon success mx-auto" style="width: 4rem; height: 4rem; font-size: 2rem;">2</div>
+                        </div>
+                    </div>
+                    <h5 class="fw-bold mb-3">🛒 Place Order</h5>
+                    <p class="text-muted">Add items to your cart, review your selection, and confirm your order to receive a unique token.</p>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="text-center hover-lift">
+                    <div class="mb-4">
+                        <div class="position-relative d-inline-block">
+                            <div class="stat-icon info mx-auto" style="width: 4rem; height: 4rem; font-size: 2rem;">3</div>
+                        </div>
+                    </div>
+                    <h5 class="fw-bold mb-3">🎯 Pickup Food</h5>
+                    <p class="text-muted">Get notified when ready and show your token number to collect your freshly prepared meal.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action -->
+{% if not current_user.is_authenticated %}
+<section class="py-5">
+    <div class="container text-center">
+        <div class="animate-fade-in-up">
+            <h2 class="display-5 fw-bold mb-4 gradient-text">Ready to Transform Your Lunch Break?</h2>
+            <p class="fs-5 text-muted mb-5">Join thousands of employees who have already revolutionized their dining experience</p>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg hover-lift px-5 py-3">
+                <i class="bi bi-rocket-takeoff me-2"></i>Start Your Journey
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

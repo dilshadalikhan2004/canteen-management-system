@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Canteen Management System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col">
+            <h2>Welcome, {{ current_user.name }}!</h2>
+            <p class="text-muted">Manage your orders and browse the menu</p>
+            {% if current_user.company_name and current_user.location %}
+            <div class="alert alert-primary">
+                <i class="bi bi-geo-alt-fill me-2"></i>
+                Currently serving: <strong>{{ current_user.company_name }} - {{ current_user.location }}</strong>
+                {% if current_providers %}
+                    <span class="ms-2">({{ current_providers|length }} canteen provider{{ 's' if current_providers|length != 1 else '' }})</span>
+                {% endif %}
+                <a href="{{ url_for('user.profile') }}" class="btn btn-sm btn-outline-primary ms-3">
+                    <i class="bi bi-pencil me-1"></i>Change Location
+                </a>
+            </div>
+            {% else %}
+            <div class="alert alert-warning">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                Please set your company and location to see available canteens.
+                <a href="{{ url_for('user.profile') }}" class="btn btn-sm btn-warning ms-3">
+                    <i class="bi bi-gear me-1"></i>Update Profile
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Active Order Alert -->
+    {% if active_order %}
+    <div class="row mb-4">
+        <div class="col">
+            <div class="alert alert-info d-flex align-items-center">
+                <i class="bi bi-info-circle-fill me-3" style="font-size: 2rem;"></i>
+                <div class="flex-grow-1">
+                    <h5 class="alert-heading mb-1">Active Order</h5>
+                    <p class="mb-2">
+                        Token: <strong>{{ active_order.token_number }}</strong> | 
+                        Status: <span class="badge {{ active_order.order_status|status_badge }}">{{ active_order.order_status }}</span>
+                    </p>
+                    <a href="{{ url_for('user.order_status', order_id=active_order.order_id) }}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-eye me-1"></i>Track Order
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Quick Actions -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <i class="bi bi-book text-primary mb-3" style="font-size: 3rem;"></i>
+                    <h5 class="card-title">Browse Menu</h5>
+                    <p class="card-text text-muted">Explore available food items</p>
+                    <a href="{{ url_for('user.menu') }}" class="btn btn-primary">
+                        <i class="bi bi-arrow-right me-1"></i>View Menu
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <i class="bi bi-cart3 text-success mb-3" style="font-size: 3rem;"></i>
+                    <h5 class="card-title">My Cart</h5>
+                    <p class="card-text text-muted">
+                        {% if session.cart and session.cart|length > 0 %}
+                            {{ session.cart|length }} item(s) in cart
+                        {% else %}
+                            Your cart is empty
+                        {% endif %}
+                    </p>
+                    <a href="{{ url_for('user.cart') }}" class="btn btn-success">
+                        <i class="bi bi-cart-check me-1"></i>View Cart
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <i class="bi bi-receipt text-info mb-3" style="font-size: 3rem;"></i>
+                    <h5 class="card-title">Order History</h5>
+                    <p class="card-text text-muted">View past orders</p>
+                    <a href="{{ url_for('user.my_orders') }}" class="btn btn-info text-white">
+                        <i class="bi bi-clock-history me-1"></i>View Orders
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Featured Menu Items -->
+    {% if featured_items %}
+    <div class="row mb-4">
+        <div class="col">
+            <h4 class="mb-3">Featured Items</h4>
+        </div>
+    </div>
+    
+    <div class="row g-3 mb-4">
+        {% for item in featured_items %}
+        <div class="col-md-3">
+            <div class="card menu-card">
+                <div class="card-body position-relative">
+                    <span class="badge bg-primary category-badge">{{ item.category }}</span>
+                    <h5 class="card-title mt-3">{{ item.name }}</h5>
+    <p class="card-text">{{ item.description | default('', true) | truncate(50) }}</p>
+                    <div class="price">{{ item.price|currency }}</div>
+                    <form method="POST" action="{{ url_for('user.add_to_cart', item_id=item.item_id) }}">
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-cart-plus me-1"></i>Add to Cart
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <!-- Recent Orders -->
+    {% if recent_orders %}
+    <div class="row mb-4">
+        <div class="col">
+            <h4 class="mb-3">Recent Orders</h4>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col">
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Token Number</th>
+                                    <th>Date</th>
+                                    <th>Items</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in recent_orders %}
+                                <tr>
+                                    <td><strong>{{ order.token_number }}</strong></td>
+                                    <td>{{ order.created_at|datetime }}</td>
+                                    <td>{{ order.item_count }}</td>
+                                    <td>{{ order.total_amount|currency }}</td>
+                                    <td>
+                                        <span class="badge {{ order.order_status|status_badge }}">
+                                            {{ order.order_status }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('user.order_status', order_id=order.order_id) }}" 
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="row">
+        <div class="col">
+            <div class="empty-state">
+                <i class="bi bi-receipt"></i>
+                <h3>No Orders Yet</h3>
+                <p>Start browsing the menu and place your first order!</p>
+                <a href="{{ url_for('user.menu') }}" class="btn btn-primary">
+                    <i class="bi bi-book me-1"></i>Browse Menu
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

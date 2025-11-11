@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Canteen MS{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <h2><i class="bi bi-speedometer2 me-2"></i>Admin Dashboard</h2>
+            <p class="text-muted">System Overview & Analytics</p>
+        </div>
+    </div>
+    
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-4">
+        <!-- Users Card -->
+        <div class="col-md-3">
+            <div class="card stat-card border-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Total Users</p>
+                            <h3 class="mb-0">{{ total_users }}</h3>
+                            <small class="text-success"><i class="bi bi-people-fill"></i> Employees</small>
+                        </div>
+                        <div class="stat-icon bg-primary">
+                            <i class="bi bi-people fs-1 text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Providers Card -->
+        <div class="col-md-3">
+            <div class="card stat-card border-info">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Providers</p>
+                            <h3 class="mb-0">{{ total_providers }}</h3>
+                            <small class="text-info"><i class="bi bi-shop"></i> Canteens</small>
+                        </div>
+                        <div class="stat-icon bg-info">
+                            <i class="bi bi-shop fs-1 text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Orders Card -->
+        <div class="col-md-3">
+            <div class="card stat-card border-warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Total Orders</p>
+                            <h3 class="mb-0">{{ total_orders }}</h3>
+                            <small class="text-warning"><i class="bi bi-arrow-up"></i> {{ today_orders }} today</small>
+                        </div>
+                        <div class="stat-icon bg-warning">
+                            <i class="bi bi-receipt fs-1 text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Revenue Card -->
+        <div class="col-md-3">
+            <div class="card stat-card border-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Total Revenue</p>
+                            <h3 class="mb-0">₹{{ "%.2f"|format(total_revenue) }}</h3>
+                            <small class="text-success"><i class="bi bi-currency-rupee"></i> ₹{{ "%.2f"|format(today_revenue) }} today</small>
+                        </div>
+                        <div class="stat-icon bg-success">
+                            <i class="bi bi-currency-rupee fs-1 text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Secondary Stats -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h4 class="text-primary">{{ pending_orders }}</h4>
+                    <p class="mb-0 text-muted">Pending Orders</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h4 class="text-success">{{ completed_orders }}</h4>
+                    <p class="mb-0 text-muted">Completed Orders</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h4 class="text-info">{{ total_menu_items }}</h4>
+                    <p class="mb-0 text-muted">Menu Items</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h4 class="text-warning">{{ active_users }}</h4>
+                    <p class="mb-0 text-muted">Active Users</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Orders by Status Chart -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-pie-chart me-2"></i>Orders by Status</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <tbody>
+                                {% for status, count in orders_by_status %}
+                                <tr>
+                                    <td>
+                                        <span class="badge 
+                                            {% if status == 'Pending' %}bg-warning text-dark
+                                            {% elif status == 'Preparing' %}bg-info
+                                            {% elif status == 'Ready' %}bg-success
+                                            {% elif status == 'Completed' %}bg-secondary
+                                            {% else %}bg-danger
+                                            {% endif %}">
+                                            {{ status }}
+                                        </span>
+                                    </td>
+                                    <td class="text-end"><strong>{{ count }}</strong> orders</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-lightning me-2"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('admin.manage_users') }}" class="btn btn-outline-primary">
+                            <i class="bi bi-people me-2"></i>Manage Users
+                        </a>
+                        <a href="{{ url_for('admin.reports') }}" class="btn btn-outline-success">
+                            <i class="bi bi-bar-chart me-2"></i>View Reports
+                        </a>
+                        <a href="{{ url_for('admin.manage_users', role='provider') }}" class="btn btn-outline-info">
+                            <i class="bi bi-shop me-2"></i>View Providers
+                        </a>
+                        <a href="{{ url_for('admin.manage_users', status='inactive') }}" class="btn btn-outline-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>Inactive Users
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Orders -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Recent Orders</h5>
+                    <a href="{{ url_for('admin.reports') }}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Token</th>
+                                    <th>Customer</th>
+                                    <th>Provider</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in recent_orders %}
+                                <tr>
+                                    <td><code>{{ order.token_number }}</code></td>
+                                    <td>{{ order.customer.name }}</td>
+                                    <td>{{ order.provider_user.company_name or order.provider_user.name }}</td>
+                                    <td><strong>₹{{ "%.2f"|format(order.total_amount) }}</strong></td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if order.order_status == 'Pending' %}bg-warning text-dark
+                                            {% elif order.order_status == 'Preparing' %}bg-info
+                                            {% elif order.order_status == 'Ready' %}bg-success
+                                            {% elif order.order_status == 'Completed' %}bg-secondary
+                                            {% else %}bg-danger
+                                            {% endif %}">
+                                            {{ order.order_status }}
+                                        </span>
+                                    </td>
+                                    <td>{{ order.created_at.strftime('%d %b, %I:%M %p') }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">No orders yet</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent User Registrations -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-person-plus me-2"></i>Recent Registrations</h5>
+                    <a href="{{ url_for('admin.manage_users') }}" class="btn btn-sm btn-outline-primary">View All Users</a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Company</th>
+                                    <th>Joined</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in recent_users %}
+                                <tr>
+                                    <td>{{ user.name }}</td>
+                                    <td>{{ user.email }}</td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if user.role == 'user' %}bg-primary
+                                            {% elif user.role == 'provider' %}bg-info
+                                            {% else %}bg-danger
+                                            {% endif %}">
+                                            {{ user.role|upper }}
+                                        </span>
+                                    </td>
+                                    <td>{{ user.company_name or '-' }}</td>
+                                    <td>{{ user.date_joined.strftime('%d %b %Y') }}</td>
+                                    <td>
+                                        {% if user.is_active %}
+                                            <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">No users registered yet</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

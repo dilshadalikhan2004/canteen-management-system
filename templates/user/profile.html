@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Profile Settings - Canteen Management System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="bi bi-person-gear me-2"></i>
+                        Profile Settings
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-4">
+                        Update your company and office location to see relevant canteen providers.
+                    </p>
+                    
+                    <form method="POST" action="{{ url_for('user.profile') }}">
+                        {{ form.hidden_tag() }}
+                        
+                        <!-- Current Info Display -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <h6 class="card-title">Current Company</h6>
+                                        <p class="card-text">
+                                            <strong>{{ current_user.company_name or 'Not Set' }}</strong>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card bg-light">
+                                    <div class="card-body text-center">
+                                        <h6 class="card-title">Current Location</h6>
+                                        <p class="card-text">
+                                            <strong>{{ current_user.location or 'Not Set' }}</strong>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Company Selection -->
+                        <div class="mb-3">
+                            {{ form.company_name.label(class="form-label") }}
+                            {{ form.company_name(class="form-select" + (" is-invalid" if form.company_name.errors else "")) }}
+                            {% if form.company_name.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.company_name.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Location Selection -->
+                        <div class="mb-4">
+                            {{ form.location.label(class="form-label") }}
+                            {{ form.location(class="form-select" + (" is-invalid" if form.location.errors else "")) }}
+                            {% if form.location.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.location.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">
+                                Select your office location to see nearby canteen providers.
+                            </div>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-2">
+                            {{ form.submit(class="btn btn-primary") }}
+                            <a href="{{ url_for('user.dashboard') }}" class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Company-Location selection logic (same as registration)
+    document.addEventListener('DOMContentLoaded', function() {
+        const companySelect = document.getElementById('company_name');
+        const locationSelect = document.getElementById('location');
+        
+        const companyLocations = {
+            'Infosys': ['Bangalore - Electronic City', 'Bangalore - Whitefield', 'Hyderabad - HITEC City', 'Chennai - OMR', 'Pune - Hinjewadi'],
+            'TCS': ['Mumbai - BKC', 'Chennai - OMR', 'Bangalore - Whitefield', 'Hyderabad - HITEC City', 'Pune - Hinjewadi'],
+            'Wipro': ['Bangalore - Electronic City', 'Hyderabad - HITEC City', 'Chennai - OMR', 'Delhi - Gurgaon'],
+            'Accenture': ['Bangalore - Whitefield', 'Mumbai - BKC', 'Delhi - Gurgaon', 'Hyderabad - HITEC City'],
+            'IBM': ['Bangalore - Whitefield', 'Delhi - Gurgaon', 'Mumbai - BKC', 'Pune - Hinjewadi'],
+            'Microsoft': ['Hyderabad - HITEC City', 'Bangalore - Whitefield', 'Delhi - Gurgaon'],
+            'Google': ['Bangalore - Whitefield', 'Hyderabad - HITEC City', 'Mumbai - BKC'],
+            'Amazon': ['Bangalore - Whitefield', 'Hyderabad - HITEC City', 'Chennai - OMR']
+        };
+        
+        companySelect.addEventListener('change', function() {
+            const selectedCompany = this.value;
+            const locations = companyLocations[selectedCompany] || [];
+            const currentLocation = locationSelect.value;
+            
+            // Clear location options
+            locationSelect.innerHTML = '<option value="">Select Location</option>';
+            
+            // Add company-specific locations
+            locations.forEach(location => {
+                const option = document.createElement('option');
+                option.value = location;
+                option.textContent = location;
+                if (location === currentLocation) {
+                    option.selected = true;
+                }
+                locationSelect.appendChild(option);
+            });
+        });
+        
+        // Trigger change event on page load to populate locations
+        if (companySelect.value) {
+            companySelect.dispatchEvent(new Event('change'));
+        }
+    });
+</script>
+{% endblock %}

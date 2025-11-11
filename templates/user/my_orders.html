@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders - Canteen Management System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <h2>My Orders</h2>
+            <p class="text-muted">View and manage your order history</p>
+        </div>
+    </div>
+    
+    <!-- Filter Section -->
+    <div class="filter-section">
+        <form method="GET" action="{{ url_for('user.my_orders') }}">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Filter by Status</label>
+                    <select name="status" class="form-select" onchange="this.form.submit()">
+                        <option value="">All Orders</option>
+                        <option value="Pending" {% if current_status == 'Pending' %}selected{% endif %}>Pending</option>
+                        <option value="Preparing" {% if current_status == 'Preparing' %}selected{% endif %}>Preparing</option>
+                        <option value="Ready" {% if current_status == 'Ready' %}selected{% endif %}>Ready</option>
+                        <option value="Completed" {% if current_status == 'Completed' %}selected{% endif %}>Completed</option>
+                        <option value="Cancelled" {% if current_status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                    </select>
+                </div>
+                <div class="col-md-6 d-flex align-items-end">
+                    <a href="{{ url_for('user.my_orders') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle me-1"></i>Clear Filter
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Orders List -->
+    {% if orders %}
+    <div class="row mt-4">
+        <div class="col">
+            {% for order in orders %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-2">
+                            <strong>{{ order.token_number }}</strong>
+                            <br>
+                            <small class="text-muted">{{ order.created_at|datetime }}</small>
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <small class="text-muted d-block">Items</small>
+                            <strong>{{ order.item_count }} item(s)</strong>
+                        </div>
+                        
+                        <div class="col-md-2">
+                            <small class="text-muted d-block">Total</small>
+                            <strong class="text-primary">{{ order.total_amount|currency }}</strong>
+                        </div>
+                        
+                        <div class="col-md-2">
+                            <small class="text-muted d-block">Status</small>
+                            <span class="badge {{ order.order_status|status_badge }}">
+                                {{ order.order_status }}
+                            </span>
+                        </div>
+                        
+                        <div class="col-md-3 text-end">
+                            <a href="{{ url_for('user.order_status', order_id=order.order_id) }}" 
+                               class="btn btn-sm btn-outline-primary me-1">
+                                <i class="bi bi-eye"></i> View
+                            </a>
+                            
+                            {% if order.is_cancellable %}
+                            <form method="POST" action="{{ url_for('user.cancel_order', order_id=order.order_id) }}" 
+                                  class="d-inline" onsubmit="return confirm('Are you sure you want to cancel this order?')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-x-circle"></i> Cancel
+                                </button>
+                            </form>
+                            {% endif %}
+                            
+                            {% if order.is_completed %}
+                            <a href="{{ url_for('user.reorder', order_id=order.order_id) }}" 
+                               class="btn btn-sm btn-outline-success">
+                                <i class="bi bi-arrow-repeat"></i> Reorder
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- Pagination -->
+    {% if pagination.pages > 1 %}
+    <div class="row mt-3">
+        <div class="col">
+            <nav>
+                <ul class="pagination justify-content-center">
+                    <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                        <a class="page-link" href="{% if pagination.has_prev %}{{ url_for('user.my_orders', page=pagination.prev_num, status=current_status) }}{% else %}#{% endif %}">
+                            Previous
+                        </a>
+                    </li>
+                    
+                    {% for page_num in range(1, pagination.pages + 1) %}
+                    <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                        <a class="page-link" href="{{ url_for('user.my_orders', page=page_num, status=current_status) }}">
+                            {{ page_num }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                    
+                    <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                        <a class="page-link" href="{% if pagination.has_next %}{{ url_for('user.my_orders', page=pagination.next_num, status=current_status) }}{% else %}#{% endif %}">
+                            Next
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+    {% endif %}
+    
+    {% else %}
+    <!-- Empty State -->
+    <div class="empty-state mt-5">
+        <i class="bi bi-receipt"></i>
+        <h3>No Orders Found</h3>
+        <p>{% if current_status %}Try changing the filter{% else %}You haven't placed any orders yet{% endif %}</p>
+        <a href="{{ url_for('user.menu') }}" class="btn btn-primary">
+            <i class="bi bi-book me-1"></i>Browse Menu
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

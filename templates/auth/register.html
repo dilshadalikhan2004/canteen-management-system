@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Register - Canteen Management System{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-custom">
+                <div class="card-body p-5">
+                    <h2 class="text-center mb-4">Create Account</h2>
+                    <p class="text-center text-muted mb-4">Join our canteen management system</p>
+                    
+                    <form method="POST" action="{{ url_for('auth.register') }}" novalidate>
+                        {{ form.hidden_tag() }}
+                        <input type="hidden" id="latitude" name="latitude">
+                        <input type="hidden" id="longitude" name="longitude">
+                        
+                        <!-- Name Field -->
+                        <div class="mb-3">
+                            {{ form.name.label(class="form-label") }}
+                            {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else ""), placeholder="Enter your full name") }}
+                            {% if form.name.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.name.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Email Field -->
+                        <div class="mb-3">
+                            {{ form.email.label(class="form-label") }}
+                            {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="Enter your email address") }}
+                            {% if form.email.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.email.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Password Field -->
+                        <div class="mb-3">
+                            {{ form.password.label(class="form-label") }}
+                            {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="Create a strong password") }}
+                            {% if form.password.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.password.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">Password must be at least 6 characters long.</div>
+                        </div>
+                        
+                        <!-- Confirm Password Field -->
+                        <div class="mb-3">
+                            {{ form.confirm_password.label(class="form-label") }}
+                            {{ form.confirm_password(class="form-control" + (" is-invalid" if form.confirm_password.errors else ""), placeholder="Re-enter your password") }}
+                            {% if form.confirm_password.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.confirm_password.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Role Selection -->
+                        <div class="mb-3">
+                            {{ form.role.label(class="form-label") }}
+                            {{ form.role(class="form-select" + (" is-invalid" if form.role.errors else "")) }}
+                            {% if form.role.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.role.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Company Selection -->
+                        <div class="mb-3">
+                            {{ form.company_name.label(class="form-label") }}
+                            {{ form.company_name(class="form-select" + (" is-invalid" if form.company_name.errors else "")) }}
+                            {% if form.company_name.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.company_name.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">Select your company.</div>
+                        </div>
+                        
+                        <!-- Office Location Selection -->
+                        <div class="mb-3">
+                            {{ form.location.label(class="form-label") }}
+                            {{ form.location(class="form-select" + (" is-invalid" if form.location.errors else "")) }}
+                            {% if form.location.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.location.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">Select your office location for canteen access.</div>
+                        </div>
+                        
+                        <!-- Submit Button -->
+                        <div class="d-grid">
+                            {{ form.submit(class="btn btn-primary btn-lg") }}
+                        </div>
+                    </form>
+                    
+                    <hr class="my-4">
+                    
+                    <p class="text-center mb-0">
+                        Already have an account? 
+                        <a href="{{ url_for('auth.login') }}">Login here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Company-Location selection logic
+    document.addEventListener('DOMContentLoaded', function() {
+        const roleSelect = document.getElementById('role');
+        const companySelect = document.getElementById('company_name');
+        const locationSelect = document.getElementById('location');
+        
+        // Update location options based on company selection
+        const companyLocations = {
+            'Infosys': ['Bangalore - Electronic City', 'Bangalore - Whitefield', 'Hyderabad - HITEC City', 'Chennai - OMR', 'Pune - Hinjewadi'],
+            'TCS': ['Mumbai - BKC', 'Chennai - OMR', 'Bangalore - Whitefield', 'Hyderabad - HITEC City', 'Pune - Hinjewadi'],
+            'Wipro': ['Bangalore - Electronic City', 'Hyderabad - HITEC City', 'Chennai - OMR', 'Delhi - Gurgaon'],
+            'Accenture': ['Bangalore - Whitefield', 'Mumbai - BKC', 'Delhi - Gurgaon', 'Hyderabad - HITEC City'],
+            'IBM': ['Bangalore - Whitefield', 'Delhi - Gurgaon', 'Mumbai - BKC', 'Pune - Hinjewadi'],
+            'Microsoft': ['Hyderabad - HITEC City', 'Bangalore - Whitefield', 'Delhi - Gurgaon'],
+            'Google': ['Bangalore - Whitefield', 'Hyderabad - HITEC City', 'Mumbai - BKC'],
+            'Amazon': ['Bangalore - Whitefield', 'Hyderabad - HITEC City', 'Chennai - OMR']
+        };
+        
+        companySelect.addEventListener('change', function() {
+            const selectedCompany = this.value;
+            const locations = companyLocations[selectedCompany] || [];
+            
+            // Clear location options
+            locationSelect.innerHTML = '<option value="">Select Location</option>';
+            
+            // Add company-specific locations
+            locations.forEach(location => {
+                const option = document.createElement('option');
+                option.value = location;
+                option.textContent = location;
+                locationSelect.appendChild(option);
+            });
+        });
+    });
+</script>
+{% endblock %}

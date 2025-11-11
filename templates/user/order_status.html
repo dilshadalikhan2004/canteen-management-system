@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Order Status - Canteen Management System{% endblock %}
+
+{% block content %}
+<div class="container py-4" id="order-status-page" data-order-id="{{ order.order_id }}">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col text-center">
+            <h2>Order Status</h2>
+            <p class="text-muted">Track your order in real-time</p>
+        </div>
+    </div>
+    
+    <!-- Token Display -->
+    <div class="row mb-4">
+        <div class="col-md-8 mx-auto">
+            <div class="token-display">
+                <h5 class="mb-2">Your Token Number</h5>
+                <div class="token-number">{{ order.token_number }}</div>
+                <p class="mb-0">Show this token when collecting your order</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Order Progress -->
+    <div class="row mb-4">
+        <div class="col-md-10 mx-auto">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">Order Progress</h5>
+                    
+                    <!-- Progress Steps -->
+                    <div class="row text-center">
+                        <div class="col-3">
+                            <div class="mb-2">
+                                <i class="bi bi-check-circle-fill {% if order.order_status in ['Pending', 'Preparing', 'Ready', 'Completed'] %}text-success{% else %}text-muted{% endif %}" 
+                                   style="font-size: 3rem;"></i>
+                            </div>
+                            <h6>Pending</h6>
+                            <small class="text-muted">Order received</small>
+                        </div>
+                        
+                        <div class="col-3">
+                            <div class="mb-2">
+                                <i class="bi bi-{% if order.order_status in ['Preparing', 'Ready', 'Completed'] %}check-circle-fill text-success{% else %}circle text-muted{% endif %}" 
+                                   style="font-size: 3rem;"></i>
+                            </div>
+                            <h6>Preparing</h6>
+                            <small class="text-muted">Being prepared</small>
+                        </div>
+                        
+                        <div class="col-3">
+                            <div class="mb-2">
+                                <i class="bi bi-{% if order.order_status in ['Ready', 'Completed'] %}check-circle-fill text-success{% else %}circle text-muted{% endif %}" 
+                                   style="font-size: 3rem;"></i>
+                            </div>
+                            <h6>Ready</h6>
+                            <small class="text-muted">Ready for pickup</small>
+                        </div>
+                        
+                        <div class="col-3">
+                            <div class="mb-2">
+                                <i class="bi bi-{% if order.order_status == 'Completed' %}check-circle-fill text-success{% else %}circle text-muted{% endif %}" 
+                                   style="font-size: 3rem;"></i>
+                            </div>
+                            <h6>Completed</h6>
+                            <small class="text-muted">Order collected</small>
+                        </div>
+                    </div>
+                    
+                    <!-- Current Status Badge -->
+                    <div class="text-center mt-4">
+                        <h5>Current Status: 
+                            <span class="badge {{ order.order_status|status_badge }} order-status-badge" style="font-size: 1rem;">
+                                {{ order.order_status }}
+                            </span>
+                        </h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Order Details -->
+    <div class="row mb-4">
+        <div class="col-md-10 mx-auto">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Order Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Order Date:</strong>
+                            <p>{{ order.created_at|datetime }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Last Updated:</strong>
+                            <p>{{ order.updated_at|datetime }}</p>
+                        </div>
+                    </div>
+                    
+                    {% if order.notes %}
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <strong>Special Instructions:</strong>
+                            <p class="text-muted">{{ order.notes }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <hr>
+                    
+                    <h6 class="mb-3">Order Items</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th class="text-center">Quantity</th>
+                                    <th class="text-end">Price</th>
+                                    <th class="text-end">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for detail in order.order_details %}
+                                <tr>
+                                    <td>{{ detail.menu_item.name }}</td>
+                                    <td class="text-center">{{ detail.quantity }}</td>
+                                    <td class="text-end">{{ detail.unit_price|currency }}</td>
+                                    <td class="text-end">{{ detail.subtotal|currency }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="3" class="text-end">Total:</th>
+                                    <th class="text-end text-primary">{{ order.total_amount|currency }}</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Action Buttons -->
+    <div class="row">
+        <div class="col-md-10 mx-auto text-center">
+            <a href="{{ url_for('user.my_orders') }}" class="btn btn-outline-primary me-2">
+                <i class="bi bi-arrow-left me-1"></i>Back to Orders
+            </a>
+            
+            {% if order.is_cancellable %}
+            <form method="POST" action="{{ url_for('user.cancel_order', order_id=order.order_id) }}" 
+                  class="d-inline" onsubmit="return confirm('Are you sure you want to cancel this order?')">
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-x-circle me-1"></i>Cancel Order
+                </button>
+            </form>
+            {% endif %}
+            
+            {% if order.is_completed %}
+            <a href="{{ url_for('user.reorder', order_id=order.order_id) }}" class="btn btn-success">
+                <i class="bi bi-arrow-repeat me-1"></i>Reorder
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Auto-refresh notice -->
+    {% if order.order_status in ['Pending', 'Preparing', 'Ready'] %}
+    <div class="row mt-4">
+        <div class="col-md-10 mx-auto">
+            <div class="alert alert-info text-center">
+                <i class="bi bi-info-circle me-2"></i>
+                This page automatically refreshes to show order status updates
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
